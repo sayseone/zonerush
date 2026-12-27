@@ -9,6 +9,7 @@ export default {
         ember: { DEFAULT: '#C9AD78', soft: '#E1C995', deep: '#9A7848' },
         volt: { DEFAULT: '#A5B18E', deep: '#7E8D67' },
         ice: { DEFAULT: '#A7B3AD', deep: '#788B82' },
+        fuchsia: { 300: '#c8bacd', 400: '#b5a2bc', 500: '#8d7697' },
         slate: {
           100: '#F0EDE4',
           200: '#D9D5C9',
