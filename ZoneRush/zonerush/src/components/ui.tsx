@@ -31,8 +31,8 @@ export function CardHeader({
   return (
     <div className={cn('flex items-start justify-between gap-4 px-5 pt-5', className)}>
       <div className="min-w-0">
-        <h3 className="truncate text-[15px] font-bold text-white">{title}</h3>
-        {subtitle && <p className="mt-0.5 text-[13px] text-slate-400">{subtitle}</p>}
+        <h3 className="truncate text-[14px] font-semibold text-[#eee8d9]">{title}</h3>
+        {subtitle && <p className="mt-1 text-[12px] text-slate-400">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -43,12 +43,12 @@ export function CardHeader({
 type Tone = 'ember' | 'volt' | 'ice' | 'muted' | 'rose' | 'fuchsia';
 
 const TONES: Record<Tone, string> = {
-  ember: 'border-ember/30 bg-ember/10 text-ember-soft',
-  volt: 'border-volt/30 bg-volt/10 text-volt',
-  ice: 'border-ice/30 bg-ice/10 text-ice',
-  muted: 'border-white/10 bg-white/[0.04] text-slate-400',
-  rose: 'border-rose-500/30 bg-rose-500/10 text-rose-300',
-  fuchsia: 'border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-300',
+  ember: 'border-ember/25 bg-ember/[0.08] text-ember-soft',
+  volt: 'border-volt/25 bg-volt/[0.08] text-volt',
+  ice: 'border-ice/25 bg-ice/[0.08] text-ice',
+  muted: 'border-white/[0.09] bg-white/[0.025] text-slate-400',
+  rose: 'border-rose-400/20 bg-rose-400/[0.07] text-rose-300',
+  fuchsia: 'border-[#ad9abb]/20 bg-[#ad9abb]/[0.07] text-[#c0b2cb]',
 };
 
 export function Badge({ tone = 'muted', children, className }: { tone?: Tone; children: React.ReactNode; className?: string }) {
@@ -75,7 +75,7 @@ export function Field({
         {label}
       </label>
       {children}
-      {hint && !error && <p className="mt-1.5 text-[12px] text-slate-500">{hint}</p>}
+      {hint && !error && <p className="mt-1.5 text-[12px] text-[#777b70]">{hint}</p>}
       {error && <p className="mt-1.5 text-[12px] text-rose-400">{error}</p>}
     </div>
   );
@@ -96,7 +96,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-6 py-14 text-center">
       {icon && <div className="mb-3 text-slate-500">{icon}</div>}
-      <p className="text-[15px] font-semibold text-slate-200">{title}</p>
+      <p className="text-[15px] font-semibold text-[#eee8d9]">{title}</p>
       {body && <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-slate-500">{body}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -130,8 +130,8 @@ export function Avatar({
   return (
     <span
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-white/10',
-        'bg-gradient-to-br from-ink-4 to-ink-2 text-slate-300',
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-white/10',
+        'bg-[#252d26] text-[#e1c995]',
         className
       )}
       style={{ width: size, height: size, fontSize: size * 0.34 }}
@@ -161,12 +161,12 @@ export function Alert({ tone = 'rose', children }: { tone?: 'rose' | 'volt' | 'i
 /* ------------------------------------------------------------- progress --- */
 export function Progress({ value, tone = 'ember' }: { value: number; tone?: 'ember' | 'volt' | 'ice' }) {
   const grad = {
-    ember: 'from-ember to-ember-deep',
-    volt: 'from-volt to-volt-deep',
-    ice: 'from-ice to-ice-deep',
+    ember: 'from-[#dfc795] to-[#9a7848]',
+    volt: 'from-[#b2bc9e] to-[#788b68]',
+    ice: 'from-[#b2beb8] to-[#788b82]',
   }[tone];
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+    <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
       <div
         className={cn('h-full rounded-full bg-gradient-to-r transition-all duration-500', grad)}
         style={{ width: `${Math.max(0, Math.min(100, value))}%` }}
