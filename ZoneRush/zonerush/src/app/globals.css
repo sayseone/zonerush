@@ -12,6 +12,8 @@
   --zr-gold-soft: #e1c995;
   --zr-copy: #ece8dc;
   --zr-muted: #92958a;
+  --font-display: 'Barlow Condensed';
+  --font-sans: 'DM Sans';
 }
 
 html,
