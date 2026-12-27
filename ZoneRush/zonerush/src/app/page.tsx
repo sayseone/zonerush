@@ -1,185 +1,117 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Bell, CalendarClock, Crosshair, KeyRound, ShieldCheck, Swords, Trophy, Users } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Shield, Swords, Trophy, Users } from 'lucide-react';
 import { Logo } from '@/components/Logo';
-import { Badge, Card } from '@/components/ui';
 import { getUser } from '@/lib/auth';
 import { MODES, MODE_ORDER } from '@/lib/types';
+
+const ICONS = [Users, Shield, Swords, Trophy];
 
 export default async function LandingPage() {
   const user = await getUser();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-24">
-      {/* ---------------------------------------------------------- nav --- */}
-      <header className="flex items-center justify-between py-6">
+    <div className="min-h-screen px-5 pb-8 sm:px-8">
+      <header className="mx-auto flex max-w-[1440px] items-center justify-between py-6">
         <Logo />
         <nav className="flex items-center gap-2">
           {user ? (
-            <Link href="/tournaments" className="zr-btn-primary">
-              Open app <ArrowRight className="h-4 w-4" />
-            </Link>
+            <Link href="/tournaments" className="zr-btn-primary">Enter arena <ArrowUpRight className="h-4 w-4" /></Link>
           ) : (
             <>
-              <Link href="/login" className="zr-btn-ghost">
-                Sign in
-              </Link>
-              <Link href="/signup" className="zr-btn-primary">
-                Get started
-              </Link>
+              <Link href="/login" className="zr-btn-ghost">Sign in</Link>
+              <Link href="/signup" className="zr-btn-primary">Join ZoneRush <ArrowUpRight className="h-4 w-4" /></Link>
             </>
           )}
         </nav>
       </header>
 
-      {/* --------------------------------------------------------- hero --- */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/10">
-        <Image
-          src="/images/hero-squad.jpg"
-          alt=""
-          width={1600}
-          height={900}
-          className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
+      <main className="mx-auto max-w-[1440px]">
+        <section className="relative isolate min-h-[520px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#111512] sm:min-h-[620px]">
+          <Image
+            src="/images/hero-squad.jpg"
+            alt="Free Fire squad entering the arena"
+            fill
+            priority
+            sizes="(max-width: 1440px) 100vw, 1440px"
+            className="absolute inset-0 -z-20 object-cover object-[center_24%]"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#090c0a] via-[#090c0a]/75 to-[#090c0a]/10" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090c0a]/90 via-transparent to-[#090c0a]/10" />
 
-        <div className="relative px-6 py-16 sm:px-12 sm:py-24">
-          <Badge tone="ember" className="mb-5">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-pulseRing rounded-full bg-ember" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ember" />
-            </span>
-            Free Fire · Battle Royale & Clash Squad
-          </Badge>
+          <div className="relative flex min-h-[520px] max-w-3xl flex-col justify-end p-7 sm:min-h-[620px] sm:p-14 lg:p-16">
+            <p className="zr-eyebrow">Free Fire · Tournament platform</p>
+            <h1 className="zr-display mt-4 text-[58px] leading-[0.88] text-[#f1eadb] sm:text-[86px] lg:text-[104px]">
+              The arena<br />is yours.
+            </h1>
+            <p className="mt-5 max-w-md text-[13px] leading-6 text-[#c2c2b5] sm:text-sm">
+              Build your squad. Represent your guild. Play for the win.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href={user ? '/tournaments' : '/signup'} className="zr-btn-primary px-5 py-3">
+                {user ? 'Browse tournaments' : 'Enter ZoneRush'} <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <Link href={user ? '/tournaments/new' : '/login?next=/tournaments/new'} className="zr-btn-ghost px-5 py-3">
+                Host a match
+              </Link>
+            </div>
+            <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/15 pt-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#d2c6ad]">
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#c9ad78]" /> Verified rosters</span>
+              <span>Guild-based teams</span>
+              <span>Automatic room release</span>
+            </div>
+          </div>
+        </section>
 
-          <h1 className="max-w-2xl text-[38px] font-black leading-[1.03] tracking-tight text-white sm:text-[62px]">
-            Run your own
-            <br />
-            <span className="bg-gradient-to-r from-ember-soft via-ember to-volt bg-clip-text text-transparent">
-              Free Fire tournaments
-            </span>
-            <br />
-            without the spreadsheet.
-          </h1>
-
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-base">
-            Verified rosters, guild-only teaming, automatic room-ID drops and instant results.
-            ZoneRush handles the bracket so you can just play.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href={user ? '/tournaments' : '/signup'} className="zr-btn-primary px-6 py-3 text-[15px]">
-              {user ? 'Browse tournaments' : 'Create your account'}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href={user ? '/tournaments/new' : '/login?next=/tournaments/new'} className="zr-btn-ghost px-6 py-3 text-[15px]">
-              Host a tournament
+        <section className="mt-14">
+          <div className="mb-5 flex items-end justify-between">
+            <div>
+              <p className="zr-eyebrow">Choose your format</p>
+              <h2 className="mt-1 font-display text-3xl font-semibold text-[#eee8d9]">The line-up</h2>
+            </div>
+            <Link href={user ? '/tournaments' : '/signup'} className="hidden items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c9ad78] transition hover:text-[#e1c995] sm:inline-flex">
+              Explore arena <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <dl className="mt-12 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6">
-            {[
-              { k: 'Slot-accurate', v: 'No overbooking' },
-              { k: 'T-20 min', v: 'Room drop' },
-              { k: 'Guild locked', v: 'Team integrity' },
-            ].map((s) => (
-              <div key={s.k}>
-                <dt className="text-[13px] font-bold text-white">{s.k}</dt>
-                <dd className="text-[11px] uppercase tracking-wider text-slate-500">{s.v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------------- modes --- */}
-      <section className="mt-16">
-        <h2 className="text-[22px] font-black tracking-tight text-white">Four ways to drop in</h2>
-        <p className="mt-1.5 text-[14px] text-slate-400">Slot limits are enforced by the database, not by trust.</p>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {MODE_ORDER.map((key) => {
-            const m = MODES[key];
-            return (
-              <Card key={key} className={`relative overflow-hidden bg-gradient-to-br ${m.gradient} p-5`}>
-                <div className="flex items-center justify-between">
-                  <span className={`text-[11px] font-bold uppercase tracking-[0.16em] ${m.accent}`}>{m.family}</span>
-                  <Swords className="h-4 w-4 text-white/30" />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {MODE_ORDER.map((key, index) => {
+              const mode = MODES[key];
+              const Icon = ICONS[index];
+              return (
+                <div key={key} className="group rounded-xl border border-white/[0.09] bg-[#131714] p-5 transition hover:border-[#c9ad78]/35 hover:bg-[#171d18]">
+                  <div className="flex items-center justify-between">
+                    <span className="zr-eyebrow">{mode.family}</span>
+                    <Icon className="h-4 w-4 text-[#8a8e81]" strokeWidth={1.6} />
+                  </div>
+                  <h3 className="mt-6 font-display text-[27px] font-semibold text-[#eee8d9] transition group-hover:text-[#e1c995]">{mode.short}</h3>
+                  <div className="mt-3 border-t border-white/[0.07] pt-3 text-[10px] uppercase tracking-[0.15em] text-[#82877b]">{mode.slotsLabel}</div>
                 </div>
-                <h3 className="mt-3 text-lg font-black text-white">{m.short}</h3>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-slate-400">{m.blurb}</p>
-                <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-[11px] uppercase tracking-wider text-slate-400">
-                  <Users className="h-3.5 w-3.5" /> {m.slotsLabel}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
 
-      {/* ---------------------------------------------------- features --- */}
-      <section className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {[
-          {
-            icon: ShieldCheck,
-            title: 'One UID, one slot',
-            body: 'Duplicate Free Fire UIDs and over-booking are blocked inside a database transaction — not after the fact.',
-          },
-          {
-            icon: Users,
-            title: 'Guild-gated teams',
-            body: 'Players can only join a team that already holds someone from their guild. No random fill-ins, no poaching.',
-          },
-          {
-            icon: KeyRound,
-            title: 'Room drop at T-20',
-            body: 'Add the Room ID and password once. They unlock for approved players exactly 20 minutes before start.',
-          },
-          {
-            icon: Trophy,
-            title: 'Results in one tap',
-            body: 'Pick the winner and optional podium. Standings publish instantly and guilds earn XP.',
-          },
-          {
-            icon: Bell,
-            title: 'Push + email',
-            body: 'New tournaments, confirmations, room drops, reminders and results — straight to the phone.',
-          },
-          {
-            icon: CalendarClock,
-            title: 'Built for hosts',
-            body: 'Pending entries stay pending until you approve them. Slots are reserved, never double-sold.',
-          },
-        ].map(({ icon: Icon, title, body }) => (
-          <Card key={title} className="p-5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-ember/12 text-ember ring-1 ring-ember/20">
-              <Icon className="h-4.5 w-4.5" />
-            </span>
-            <h3 className="mt-3.5 text-[15px] font-bold text-white">{title}</h3>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-slate-400">{body}</p>
-          </Card>
-        ))}
-      </section>
+        <section className="mt-14 grid gap-4 border-y border-white/[0.08] py-8 sm:grid-cols-3">
+          <div>
+            <p className="zr-eyebrow">01 / Identity</p>
+            <h3 className="mt-2 font-display text-2xl text-[#eee8d9]">Your guild. Your name.</h3>
+          </div>
+          <div>
+            <p className="zr-eyebrow">02 / Match day</p>
+            <h3 className="mt-2 font-display text-2xl text-[#eee8d9]">Room details at T−20.</h3>
+          </div>
+          <div>
+            <p className="zr-eyebrow">03 / The result</p>
+            <h3 className="mt-2 font-display text-2xl text-[#eee8d9]">Every win counts.</h3>
+          </div>
+        </section>
 
-      {/* ------------------------------------------------------- cta ---- */}
-      <section className="relative mt-16 overflow-hidden rounded-3xl border border-ember/20 bg-gradient-to-r from-ember/15 via-ink-2 to-ink-2 px-6 py-12 text-center sm:px-12">
-        <Crosshair className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 text-ember/10" />
-        <h2 className="text-[26px] font-black tracking-tight text-white sm:text-3xl">Your squad is waiting.</h2>
-        <p className="mx-auto mt-2 max-w-md text-[14px] text-slate-400">
-          Sign up free, build your profile, and join a bracket in under two minutes.
-        </p>
-        <Link href={user ? '/tournaments' : '/signup'} className="zr-btn-primary mt-6 px-7 py-3 text-[15px]">
-          {user ? 'Go to tournaments' : 'Create free account'}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </section>
-
-      <footer className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 text-[12px] text-slate-600 sm:flex-row">
-        <span>© {new Date().getFullYear()} ZoneRush — a community tournament platform.</span>
-        <span>Not affiliated with Garena. Free Fire is a trademark of its respective owner.</span>
-      </footer>
+        <footer className="flex flex-col justify-between gap-3 py-7 text-[10px] uppercase tracking-[0.15em] text-[#62685e] sm:flex-row">
+          <span>© {new Date().getFullYear()} ZoneRush</span>
+          <span>Independent community platform · Not affiliated with Garena</span>
+        </footer>
+      </main>
     </div>
   );
 }
