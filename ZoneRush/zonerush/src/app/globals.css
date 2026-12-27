@@ -4,71 +4,113 @@
 
 :root {
   color-scheme: dark;
+  --zr-bg: #0a0c0b;
+  --zr-surface: #111512;
+  --zr-surface-raised: #171d18;
+  --zr-line: rgba(224, 211, 182, 0.12);
+  --zr-gold: #c9ad78;
+  --zr-gold-soft: #e1c995;
+  --zr-copy: #ece8dc;
+  --zr-muted: #92958a;
 }
 
 html,
 body {
-  background: #0b0e14;
-  color: #e8ecf3;
+  min-height: 100%;
+  background: var(--zr-bg);
+  color: var(--zr-copy);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   background-image:
-    radial-gradient(900px 520px at 12% -10%, rgba(255, 106, 43, 0.16), transparent 60%),
-    radial-gradient(760px 460px at 92% 4%, rgba(77, 216, 255, 0.12), transparent 62%),
-    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: auto, auto, 46px 46px, 46px 46px;
+    radial-gradient(900px 480px at 70% -18%, rgba(201, 173, 120, 0.075), transparent 66%),
+    linear-gradient(180deg, #0d100e 0%, var(--zr-bg) 42rem);
   background-attachment: fixed;
-  min-height: 100vh;
 }
 
 ::selection {
-  background: rgba(255, 106, 43, 0.35);
-  color: #fff;
+  background: rgba(201, 173, 120, 0.28);
+  color: #fffaf0;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a3546 transparent;
+  scrollbar-color: #46473c transparent;
 }
+
 *::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
 }
+
 *::-webkit-scrollbar-thumb {
-  background: #26303f;
+  background: #34382f;
   border-radius: 999px;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  transition-duration: 180ms;
 }
 
 @layer components {
   .zr-card {
-    @apply rounded-2xl border border-white/[0.07] bg-ink-2/70 shadow-card backdrop-blur-xl;
+    @apply rounded-xl border bg-ink-2 shadow-card;
+    border-color: var(--zr-line);
+    box-shadow: 0 12px 34px -28px rgba(0, 0, 0, 0.9);
   }
 
   .zr-input {
-    @apply w-full rounded-xl border border-white/10 bg-ink/70 px-3.5 py-2.5 text-[15px] text-white
-           placeholder:text-slate-500 outline-none transition
-           focus:border-ember/60 focus:ring-4 focus:ring-ember/15;
+    @apply w-full rounded-lg border bg-ink-2 px-3.5 py-3 text-sm text-white outline-none transition;
+    border-color: rgba(224, 211, 182, 0.16);
+  }
+
+  .zr-input::placeholder {
+    color: #73786e;
+  }
+
+  .zr-input:focus {
+    border-color: rgba(201, 173, 120, 0.72);
+    box-shadow: 0 0 0 3px rgba(201, 173, 120, 0.09);
   }
 
   .zr-label {
-    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400;
+    @apply mb-2 block text-[10px] font-semibold uppercase tracking-[0.19em] text-slate-400;
   }
 
   .zr-btn {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
-           transition active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-semibold transition active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .zr-btn-primary {
-    @apply zr-btn text-ink shadow-[0_10px_30px_-12px_rgba(255,106,43,.9)]
-           bg-gradient-to-b from-ember-soft to-ember hover:from-ember hover:to-ember-deep;
+    @apply zr-btn text-ink;
+    background: linear-gradient(180deg, #dfc795 0%, #b9975c 100%);
+    box-shadow: 0 7px 20px -15px rgba(201, 173, 120, 0.9);
+  }
+
+  .zr-btn-primary:hover {
+    background: linear-gradient(180deg, #ead7aa 0%, #c9a76c 100%);
   }
 
   .zr-btn-ghost {
-    @apply zr-btn border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08];
+    @apply zr-btn border text-slate-200;
+    border-color: rgba(224, 211, 182, 0.16);
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .zr-btn-ghost:hover {
+    border-color: rgba(201, 173, 120, 0.38);
+    background: rgba(201, 173, 120, 0.06);
   }
 
   .zr-btn-danger {
@@ -76,20 +118,60 @@ body {
   }
 
   .zr-chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide;
+    @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.16em];
   }
 
   .zr-hairline {
-    @apply border-t border-white/[0.06];
+    border-color: var(--zr-line);
   }
+
+  .zr-eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[0.24em];
+    color: var(--zr-gold);
+  }
+
+  .zr-display {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+  }
+
+  .zr-sidebar-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition;
+    color: #92958a;
+  }
+
+  .zr-sidebar-link:hover {
+    color: #eee8d9;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .zr-sidebar-link[data-active="true"] {
+    color: #e2c995;
+    background: rgba(201, 173, 120, 0.09);
+    box-shadow: inset 2px 0 0 #c9ad78;
+  }
+}
+
+.zr-skeleton {
+  background: linear-gradient(90deg, #141915 25%, #1e251f 50%, #141915 75%);
+  background-size: 200% 100%;
+  animation: zr-shimmer 1.6s linear infinite;
 }
 
 @keyframes zr-shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
-.zr-skeleton {
-  background: linear-gradient(90deg, #151b26 25%, #1d2634 50%, #151b26 75%);
-  background-size: 200% 100%;
-  animation: zr-shimmer 1.6s linear infinite;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
