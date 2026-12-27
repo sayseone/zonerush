@@ -1,0 +1,25 @@
+import { chromium } from 'playwright';
+const B = 'http://localhost:3000';
+const b = await chromium.launch();
+const c = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const p = await c.newPage();
+const errs = [];
+p.on('console', (m) => { if (m.type() === 'error' && !/Extra attributes|React DevTools/.test(m.text())) errs.push(m.text().slice(0,160)); });
+await p.goto(B + '/login');
+await p.fill('input[name=email]', 'host@zonerush.gg');
+await p.fill('input[name=password]', 'ZoneRush@2026');
+await Promise.all([p.waitForURL(/tournaments/, { timeout: 60000 }), p.click('button[type=submit]')]);
+await p.waitForSelector('text=Sunday Squad Rush', { timeout: 60000 });
+await p.waitForTimeout(1200);
+await p.screenshot({ path: '.shots/min-home.png', fullPage: true, animations: 'disabled' });
+// mobile
+const m = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const mp = await m.newPage();
+await mp.goto(B + '/login');
+await mp.fill('input[name=email]', 'host@zonerush.gg');
+await mp.fill('input[name=password]', 'ZoneRush@2026');
+await Promise.all([mp.waitForURL(/tournaments/, { timeout: 60000 }), mp.click('button[type=submit]')]);
+await mp.waitForTimeout(2500);
+await mp.screenshot({ path: '.shots/min-home-mobile.png', fullPage: true, animations: 'disabled' });
+console.log('console errors:', errs.length ? errs : 'none');
+await b.close();

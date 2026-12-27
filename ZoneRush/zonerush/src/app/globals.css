@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #0b0e14;
+  color: #e8ecf3;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(900px 520px at 12% -10%, rgba(255, 106, 43, 0.16), transparent 60%),
+    radial-gradient(760px 460px at 92% 4%, rgba(77, 216, 255, 0.12), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: auto, auto, 46px 46px, 46px 46px;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgba(255, 106, 43, 0.35);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3546 transparent;
+}
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #26303f;
+  border-radius: 999px;
+}
+
+@layer components {
+  .zr-card {
+    @apply rounded-2xl border border-white/[0.07] bg-ink-2/70 shadow-card backdrop-blur-xl;
+  }
+
+  .zr-input {
+    @apply w-full rounded-xl border border-white/10 bg-ink/70 px-3.5 py-2.5 text-[15px] text-white
+           placeholder:text-slate-500 outline-none transition
+           focus:border-ember/60 focus:ring-4 focus:ring-ember/15;
+  }
+
+  .zr-label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .zr-btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+           transition active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .zr-btn-primary {
+    @apply zr-btn text-ink shadow-[0_10px_30px_-12px_rgba(255,106,43,.9)]
+           bg-gradient-to-b from-ember-soft to-ember hover:from-ember hover:to-ember-deep;
+  }
+
+  .zr-btn-ghost {
+    @apply zr-btn border border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08];
+  }
+
+  .zr-btn-danger {
+    @apply zr-btn border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20;
+  }
+
+  .zr-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide;
+  }
+
+  .zr-hairline {
+    @apply border-t border-white/[0.06];
+  }
+}
+
+@keyframes zr-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.zr-skeleton {
+  background: linear-gradient(90deg, #151b26 25%, #1d2634 50%, #151b26 75%);
+  background-size: 200% 100%;
+  animation: zr-shimmer 1.6s linear infinite;
+}

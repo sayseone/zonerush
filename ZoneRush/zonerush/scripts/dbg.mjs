@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const B='http://localhost:3000';
+const b=await chromium.launch(); const c=await b.newContext(); const p=await c.newPage();
+p.on('console',m=>console.log('BROWSER:',m.type(),m.text().slice(0,200)));
+await p.goto(B+'/login');
+await p.fill('input[name=email]','host@zonerush.gg');
+await p.fill('input[name=password]','ZoneRush@2026');
+await Promise.all([p.waitForURL(/tournaments/),p.click('button[type=submit]')]);
+await p.waitForTimeout(3000);
+const cookies = await c.cookies();
+console.log('COOKIES:', cookies.map(x=>x.name+' ('+x.value.length+')').join(', '));
+await b.close();
