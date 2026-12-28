@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { SITE_URL } from '@/lib/auth';
+import { getRequestSiteUrl } from '@/lib/auth';
 import { loginSchema, signupSchema, emailSchema, passwordSchema } from '@/lib/validation';
 import { rateLimit } from '@/lib/ratelimit';
 import { assertSameOrigin } from '@/lib/csrf';
@@ -23,10 +23,11 @@ export async function signUpAction(formData: FormData) {
   }
 
   const supabase = createClient();
+  const siteUrl = getRequestSiteUrl();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { emailRedirectTo: `${SITE_URL}/auth/callback?next=/onboarding` },
+    options: { emailRedirectTo: `${siteUrl}/auth/callback?next=/onboarding` },
   });
 
   if (error) {
@@ -102,8 +103,9 @@ export async function forgotPasswordAction(formData: FormData) {
   if (!limited.allowed) redirect('/forgot-password?err=RATE_LIMITED');
 
   const supabase = createClient();
+  const siteUrl = getRequestSiteUrl();
   await supabase.auth.resetPasswordForEmail(parsed.data, {
-    redirectTo: `${SITE_URL}/auth/callback?next=/reset-password`,
+    redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
   });
 
   // Always report success — never leak whether an address is registered
@@ -151,10 +153,11 @@ export async function resendVerificationAction(formData: FormData) {
   }
 
   const supabase = createClient();
+  const siteUrl = getRequestSiteUrl();
   await supabase.auth.resend({
     type: 'signup',
     email: parsed.data,
-    options: { emailRedirectTo: `${SITE_URL}/auth/callback?next=/onboarding` },
+    options: { emailRedirectTo: `${siteUrl}/auth/callback?next=/onboarding` },
   });
 
   redirect(`/verify-email?email=${encodeURIComponent(email)}&sent=1`);

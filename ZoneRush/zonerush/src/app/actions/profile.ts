@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { requireSession, failTo } from '@/lib/auth';
+import { requireUser, failTo } from '@/lib/auth';
 import { profileSchema, validate } from '@/lib/validation';
 import { uploadImage } from '@/lib/storage';
 import { rateLimit } from '@/lib/ratelimit';
@@ -11,8 +11,23 @@ import { assertSameOrigin } from '@/lib/csrf';
 
 export async function saveProfileAction(formData: FormData) {
   assertSameOrigin();
-  const { user, profile } = await requireSession();
-  const onboarded = profile.onboarding_complete;
+
+  // Do not use requireSession() here: it intentionally redirects users whose
+  // onboarding_complete flag is false, which would prevent the first save.
+  const user = await requireUser();
+  const emailVerified = Boolean(user.email_confirmed_at ?? user.confirmed_at);
+  if (!emailVerified) redirect('/verify-email');
+
+  const supabase = createClient();
+  const { data: existingProfile, error: profileReadError } = await supabase
+    .from('profiles')
+    .select('avatar_path, onboarding_complete')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileReadError) failTo('/onboarding', profileReadError.message);
+
+  const onboarded = Boolean(existingProfile?.onboarding_complete);
   const backTo = onboarded ? '/profile' : '/onboarding';
 
   const limited = await rateLimit('profile-save', 12, 300, user.id);
@@ -27,35 +42,60 @@ export async function saveProfileAction(formData: FormData) {
   if (!parsed.ok) failTo(backTo, parsed.error);
 
   const avatar = formData.get('avatar');
-  let avatarPath = profile.avatar_path;
+  let avatarPath = existingProfile?.avatar_path ?? null;
+  let newlyUploadedAvatar: string | null = null;
 
   if (avatar instanceof File && avatar.size > 0) {
     const up = await uploadImage(avatar, 'avatars', user.id);
     if (!up.ok) failTo(backTo, up.code);
     avatarPath = up.path;
+    newlyUploadedAvatar = up.path;
   }
 
-  const supabase = createClient();
-  const { error } = await supabase
+  // Upsert also repairs accounts where the auth->profiles trigger did not
+  // create a row. Selecting the saved row ensures the form only succeeds when
+  // onboarding_complete was actually persisted.
+  const { data: savedProfile, error: saveError } = await supabase
     .from('profiles')
-    .update({
-      name: parsed.data.name,
-      in_game_name: parsed.data.in_game_name,
-      game_uid: parsed.data.game_uid,
-      bio: parsed.data.bio || null,
-      avatar_path: avatarPath,
-      onboarding_complete: true,
-    })
-    .eq('id', user.id);
+    .upsert(
+      {
+        id: user.id,
+        name: parsed.data.name,
+        in_game_name: parsed.data.in_game_name,
+        game_uid: parsed.data.game_uid,
+        bio: parsed.data.bio || null,
+        avatar_path: avatarPath,
+        onboarding_complete: true,
+      },
+      { onConflict: 'id' }
+    )
+    .select('id, onboarding_complete')
+    .single();
 
-  if (error) {
-    if (error.code === '23505') failTo(backTo, 'That Free Fire UID is already linked to another account.');
-    failTo(backTo, error.message);
+  if (saveError || !savedProfile) {
+    if (newlyUploadedAvatar) {
+      await supabase.storage.from('avatars').remove([newlyUploadedAvatar]);
+    }
+    const message = saveError?.code === '23505'
+      ? 'That Free Fire UID is already linked to another account.'
+      : saveError?.message ?? 'Your profile could not be saved. Please try again.';
+    failTo(backTo, message);
   }
 
-  // clean up the replaced object so orphans don't pile up in storage
-  if (avatarPath && profile.avatar_path && avatarPath !== profile.avatar_path) {
-    await supabase.storage.from('avatars').remove([profile.avatar_path]);
+  if (!savedProfile.onboarding_complete) {
+    if (newlyUploadedAvatar) {
+      await supabase.storage.from('avatars').remove([newlyUploadedAvatar]);
+    }
+    failTo(backTo, 'Your profile was saved, but onboarding could not be completed. Please try again.');
+  }
+
+  // Clean up the replaced object only after the new profile has been saved.
+  if (
+    avatarPath &&
+    existingProfile?.avatar_path &&
+    avatarPath !== existingProfile.avatar_path
+  ) {
+    await supabase.storage.from('avatars').remove([existingProfile.avatar_path]);
   }
 
   revalidatePath('/profile');
@@ -65,10 +105,17 @@ export async function saveProfileAction(formData: FormData) {
 
 export async function removeAvatarAction() {
   assertSameOrigin();
-  const { user, profile } = await requireSession();
-  if (!profile.avatar_path) redirect('/profile');
-
+  const user = await requireUser();
   const supabase = createClient();
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('avatar_path')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (!profile?.avatar_path) redirect('/profile');
+
   await supabase.from('profiles').update({ avatar_path: null }).eq('id', user.id);
   await supabase.storage.from('avatars').remove([profile.avatar_path]);
 
