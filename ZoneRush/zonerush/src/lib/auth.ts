@@ -47,7 +47,13 @@ export function getRequestSiteUrl() {
   }
 
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configuredUrl) return configuredUrl.replace(/\\/+$/, '');
+  if (configuredUrl) {
+    try {
+      return new URL(configuredUrl).origin;
+    } catch {
+      throw new Error('NEXT_PUBLIC_SITE_URL must be a valid absolute URL.');
+    }
+  }
 
   throw new Error('Unable to determine the site URL for the authentication redirect.');
 }
